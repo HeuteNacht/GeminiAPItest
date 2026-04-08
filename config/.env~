@@ -1,0 +1,5 @@
+# Google Gemini API Key
+GEMINI_API_KEY='AIzaSyCyupiILEl_1iHxvYMccS7xGcCsw4TlCBg'
+
+# 本地代理地址 (例如: http://127.0.0.1:1087)
+#LOCAL_PROXY=在此处填写你的代理地址

@@ -5,6 +5,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+import hashlib
+import json
 
 # 加载配置与代理
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -85,3 +87,32 @@ class GeminiClient:
         
         # 如果循环结束还没成功
         return None, f"所有模型均尝试失败。最后一次错误: {last_error}"
+    def get_cache_path(self, prompt):
+        """将问题转化为 MD5 文件名"""
+        # 确保 prompt 编码一致
+        hash_object = hashlib.md5(prompt.encode('utf-8'))
+        file_name = f"{hash_object.hexdigest()}.json"
+        # 建议在项目根目录新建一个 cache 文件夹
+        cache_dir = BASE_DIR / "cache"
+        cache_dir.mkdir(exist_ok=True) # 文件夹不存在则创建
+        return cache_dir / file_name
+
+    def save_to_cache(self, prompt, response_text, model_name):
+        """保存答案"""
+        path = self.get_cache_path(prompt)
+        data = {
+            "prompt": prompt,
+            "response_text": response_text,
+            "model_name": model_name,
+            "timestamp": time.time()
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=4)
+
+    def load_from_cache(self, prompt):
+        """读取答案"""
+        path = self.get_cache_path(prompt)
+        if path.exists():
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return None

@@ -8,6 +8,9 @@ venv/
 env/
 .venv/
 
+#忽略缓存文件夹
+cache/
+
 # 忽略 Python 编译缓存
 __pycache__/
 *.pyc
